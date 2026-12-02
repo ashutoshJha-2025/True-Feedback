@@ -10,11 +10,37 @@ const SUGGESTIONS = [
     "What's something you're really passionate about?",
     "What's a memory that always makes you smile?",
     "What do you enjoy doing in your free time?",
+    "What's one goal you're excited to work toward?",
+    "What's a skill you'd love to learn?",
+    "What's the best piece of advice you've received?",
+    "What's something that made you laugh recently?",
+    "What's a place you'd love to visit someday?",
+    "What's a song that has a special meaning to you?",
+    "What's a small thing that makes your day better?",
+    "What's something you're grateful for today?",
+    "Who has influenced you the most?",
+    "What's a hobby you'd recommend trying?",
+    "What's the highlight of your week so far?",
+    "What's one thing you wish more people knew about you?",
+    "What's a challenge you're proud to have overcome?",
+    "What's your favorite way to spend a relaxing day?",
+    "What inspires you to keep moving forward?",
 ];
+
+const getRandomSuggestions = (count = 3, excluded = []) => {
+    const available = SUGGESTIONS.filter((suggestion) => !excluded.includes(suggestion));
+    const shuffled = [...available];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    }
+    return shuffled.slice(0, count);
+};
 
 const PublicProfile = () => {
     const [link, setLink] = useState("")
     const [message, setMessage] = useState("")
+    const [suggestedMessages, setSuggestedMessages] = useState(() => getRandomSuggestions());
 
     async function sendAnonymousMessage() {
         try {
@@ -98,6 +124,7 @@ const PublicProfile = () => {
                 <section className="mt-10">
                     <button
                         type="button"
+                        onClick={() => setSuggestedMessages((current) => getRandomSuggestions(3, current))}
                         className="inline-flex items-center gap-2 rounded-md border px-3 py-2 font-medium text-md bg-black text-white cursor-pointer hover:bg-black/80 transition duration-150 active:scale-95 "
                     >
                         Suggest messages
@@ -108,7 +135,7 @@ const PublicProfile = () => {
                     <div className=" w-full py-5 px-4 border border-(--text-color)/30 rounded-lg mt-5">
                         <h2 className="text-2xl font-semibold" >Messages</h2>
                         <ul className="mt-2 space-y-4">
-                            {SUGGESTIONS.map((text) => (
+                            {suggestedMessages.map((text) => (
                                 <li key={text}>
                                     <button
                                         type="button"
