@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from 'react-router-dom'
 import { Copyright, RefreshCw } from "lucide-react";
-import axios from 'axios'
+import api from "../api.js";
 import { showSuccess, showError } from "../components/ToastMessageBox.jsx"
 
 const MESSAGE_MAX_LENGTH = 500;
@@ -44,7 +44,7 @@ const PublicProfile = () => {
 
     async function sendAnonymousMessage() {
         try {
-            const result = await axios.post(`http://localhost:3000/api/feedback/send-message`,
+            const result = await api.post("/api/feedback/send-message",
                 {
                     link: String(link),
                     content: message

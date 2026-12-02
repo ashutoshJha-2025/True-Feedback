@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import axios from 'axios'
+import api from "../api.js";
 import { useNavigate } from 'react-router-dom';
 import { showSuccess, showError } from "../components/ToastMessageBox.jsx";
 
@@ -10,7 +10,7 @@ const Login = () => {
 
     const sendData = async () => {
         try {
-            const result = await axios.post(`http://localhost:3000/api/auth/login`, formData, { withCredentials: true })
+            const result = await api.post("/api/auth/login", formData);
             showSuccess(result.data.message)
             setTimeout(() => {
                 navigate('/dashboard')

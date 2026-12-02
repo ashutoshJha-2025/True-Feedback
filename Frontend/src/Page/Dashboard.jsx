@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Clock, CalendarDays, Copy, LogOut, MessageCircle, RefreshCw, Trash2, X, Send } from "lucide-react";
 import { showError, showSuccess } from "../components/ToastMessageBox.jsx";
-import axios from "axios";
-
-const API = "http://localhost:3000/api/auth";
+import api from "../api.js";
 
 const getErrorMessage = (error) =>
     error.response?.data?.message ||
@@ -40,7 +38,7 @@ const Dashboard = () => {
 
     async function logout() {
         try {
-            await axios.post(`http://localhost:3000/api/auth/logout`, null, { withCredentials: true });
+            await api.post("/api/auth/logout", null);
             showSuccess("Logged out successfully");
             navigate("/");
         } catch (error) {
@@ -55,7 +53,7 @@ const Dashboard = () => {
         if (!confirmed) return;
 
         try {
-            await axios.delete(`http://localhost:3000/api/auth/delete-account`, { withCredentials: true });
+            await api.delete("/api/auth/delete-account");
             showSuccess("Account deleted successfully");
             navigate("/");
         } catch (error) {
@@ -65,7 +63,7 @@ const Dashboard = () => {
 
     async function getMe({ silent = true } = {}) {
         try {
-            const response = await axios.get(`http://localhost:3000/api/auth/me`, { withCredentials: true });
+            const response = await api.get("/api/auth/me");
             const user = response?.data?.user ?? {};
             const messages = response?.data?.messages ?? [];
 
@@ -99,10 +97,9 @@ const Dashboard = () => {
         setIsAcceptingMessages(nextValue); // optimistic update
 
         try {
-            await axios.patch(
-                `http://localhost:3000/api/feedback/accept-messages`,
-                { isAcceptingMessages: nextValue },
-                { withCredentials: true }
+            await api.patch(
+                "/api/feedback/accept-messages",
+                { isAcceptingMessages: nextValue }
             );
             setUserData((prev) => ({ ...prev, isAcceptingMessages: nextValue }));
             showSuccess(nextValue ? "You're now accepting messages." : "Messages are turned off.");
@@ -120,7 +117,7 @@ const Dashboard = () => {
         setMessageData((current) => current.filter((m) => m._id !== id)); // optimistic
 
         try {
-            await axios.delete(`http://localhost:3000/api/feedback/delete/${id}`, { withCredentials: true });
+            await api.delete(`/api/feedback/delete/${id}`);
             showSuccess("Message deleted");
         } catch (error) {
             setMessageData(previous);

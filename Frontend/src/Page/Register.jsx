@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { showSuccess, showError, showWarning } from "../components/ToastMessageBox.jsx";
-import axios from 'axios'
+import api from "../api.js";
 
 const Register = () => {
     const [formData, setFormData] = useState({ fullName: '', email: '', password: '', confirmPassword: '' })
@@ -29,7 +29,7 @@ const Register = () => {
         }
         try {
             const { confirmPassword, ...payload } = formData
-            const result = await axios.post(`http://localhost:3000/api/auth/register`, payload, { withCredentials: true })
+            const result = await api.post("/api/auth/register", payload);
             showSuccess(result.data.message)
             setTimeout(() => {
                 navigate('/dashboard')
