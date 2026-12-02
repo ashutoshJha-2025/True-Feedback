@@ -10,10 +10,10 @@ const Login = () => {
 
     const sendData = async () => {
         try {
-            const result = await axios.post(`http://localhost:3000/api/auth/login`, formData)
+            const result = await axios.post(`http://localhost:3000/api/auth/login`, formData, { withCredentials: true })
             showSuccess(result.data.message)
             setTimeout(() => {
-                navigate('/')
+                navigate('/dashboard')
                 setFormData({ email: '', password: '' })
             }, 1000)
         } catch (error) {

@@ -29,10 +29,10 @@ const Register = () => {
         }
         try {
             const { confirmPassword, ...payload } = formData
-            const result = await axios.post(`http://localhost:3000/api/auth/register`, payload)
+            const result = await axios.post(`http://localhost:3000/api/auth/register`, payload, { withCredentials: true })
             showSuccess(result.data.message)
             setTimeout(() => {
-                navigate('/')
+                navigate('/dashboard')
                 setFormData({ username: '', email: '', password: '', confirm_password: '' })
             }, 1000)
         } catch (error) {

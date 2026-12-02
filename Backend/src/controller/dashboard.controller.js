@@ -2,6 +2,7 @@ import { User } from "../models/user.model.js";
 import { Message } from "../models/message.model.js";
 
 async function getMe(req, res) {
+    console.log(req.user)
     const userId = req.user?._id;
 
     if (!userId) {

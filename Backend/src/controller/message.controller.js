@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Message } from "../models/message.model.js";
 import { User } from "../models/user.model.js"
 
@@ -56,4 +57,68 @@ async function addMessage(req, res) {
     }
 }
 
-export { addMessage };
+const toggleAcceptMessages = async (req, res) => {
+    try {
+        const { isAcceptingMessages } = req.body;
+
+        if (typeof isAcceptingMessages !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "isAcceptingMessages must be true or false",
+            });
+        }
+
+        // req.user is assumed to be set by your auth middleware
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { isAcceptingMessages },
+            { new: true }
+        ).select("-password");
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: isAcceptingMessages
+                ? "You are now accepting messages"
+                : "You have stopped accepting messages",
+            isAcceptingMessages: user.isAcceptingMessages,
+        });
+    } catch (error) {
+        console.error("toggleAcceptMessages error:", error);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+};
+
+const deleteMessage = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid message id" });
+        }
+
+        // The filter on `recipient` makes sure users can't delete someone else's message
+        const message = await Message.findOneAndUpdate(
+            { _id: id, recipient: req.user._id, isDeleted: false },
+            { isDeleted: true },
+            { new: true }
+        );
+
+        if (!message) {
+            return res.status(404).json({
+                success: false,
+                message: "Message not found or already deleted",
+            });
+        }
+
+        return res.status(200).json({ success: true, message: "Message deleted successfully" });
+    } catch (error) {
+        console.error("deleteMessage error:", error);
+        return res.status(500).json({ success: false, message: "Internal server error" });
+    }
+};
+
+export { addMessage, toggleAcceptMessages, deleteMessage };
