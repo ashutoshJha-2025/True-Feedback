@@ -6,10 +6,12 @@ import { showSuccess, showError } from "../components/ToastMessageBox.jsx";
 const Login = () => {
     const [formData, setFormData] = useState({ email: '', password: '' })
     const [showPassword, setShowPassword] = useState(false)
+    const [loading, isLoading] = useState(false)
     const navigate = useNavigate()
 
     const sendData = async () => {
         try {
+            isLoading(true)
             const result = await api.post("/api/auth/login", formData);
             showSuccess(result.data.message)
             setTimeout(() => {
@@ -18,6 +20,8 @@ const Login = () => {
             }, 1000)
         } catch (error) {
             showError(error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || error.message || 'Invalid credentials')
+        } finally {
+            isLoading(false)
         }
     }
 
@@ -79,7 +83,7 @@ const Login = () => {
                         onClick={sendData}
                         className="w-full hover:rounded-lg bg-sky-600 px-4 py-3 text-lg font-semibold text-white transition duration-150 ease-in hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                     >
-                        SIGN IN
+                        {loading ? 'SIGNING IN...' : 'SIGN IN'}
                     </button>
 
                     <div className="flex items-center gap-3 ">

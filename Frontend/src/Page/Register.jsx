@@ -6,6 +6,7 @@ import api from "../api.js";
 const Register = () => {
     const [formData, setFormData] = useState({ fullName: '', email: '', password: '', confirmPassword: '' })
     const [showPassword, setShowPassword] = useState(false)
+    const [loading, isLoading] = useState(false)
     const navigate = useNavigate()
 
     const sendData = async () => {
@@ -28,6 +29,7 @@ const Register = () => {
             return
         }
         try {
+            isLoading(true)
             const { confirmPassword, ...payload } = formData
             const result = await api.post("/api/auth/register", payload);
             showSuccess(result.data.message)
@@ -37,6 +39,8 @@ const Register = () => {
             }, 1000)
         } catch (error) {
             showError(error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || error.message || 'Invalid credentials')
+        } finally {
+            isLoading(false)
         }
     }
 
@@ -131,7 +135,7 @@ const Register = () => {
                             type="submit"
                             className="w-full hover:rounded-lg bg-sky-600 px-4 py-3 text-lg font-semibold text-white transition duration-150 ease-in hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
-                            SIGN UP
+                            {loading ? 'SIGNING UP...' : 'SIGN UP'}
                         </button>
                     </form>
                 </div>
