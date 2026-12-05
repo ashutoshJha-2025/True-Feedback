@@ -42,8 +42,8 @@ const userSchema = new mongoose.Schema({
     },
 }, { timestamps: true })
 
-userSchema.pre('save', async function () {
-    if (!this.isModified('passwordHash')) return
+userSchema.pre("save", async function () {
+    if (!this.isModified("passwordHash")) return
     this.passwordHash = await bcrypt.hash(this.passwordHash, 10)
 })
 
@@ -51,21 +51,30 @@ userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.passwordHash)
 }
 
-userSchema.methods.generateRefreshToken = function () {
+userSchema.methods.generateAccessToken = function () {
     return jwt.sign(
-        { id: this._id },
-        process.env.REFRESH_TOKEN_SECRET,
-        { expiresIn: process.env.REFRESH_TOKEN_EXPIRY, }
+        {
+            _id: this._id,
+            email: this.email,
+            role: 'user'
+        },
+        process.env.ACCESS_TOKEN_SECRET,
+        {
+            expiresIn: process.env.ACCESS_TOKEN_EXPIRY
+        }
     )
 }
-
-userSchema.methods.hashToken = function (token) {
-    return crypto.createHash("sha256").update(token).digest("hex");
-};
-
-userSchema.methods.isRefreshTokenCorrect = function (token) {
-    return this.hashToken(token) === this.refreshToken;
-};
+userSchema.methods.generateRefreshToken = function () {
+    return jwt.sign(
+        {
+            _id: this._id,
+        },
+        process.env.REFRESH_TOKEN_SECRET,
+        {
+            expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+        }
+    )
+}
 
 const User = mongoose.model('User', userSchema)
 export { User }

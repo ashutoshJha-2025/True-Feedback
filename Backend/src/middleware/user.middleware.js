@@ -3,29 +3,32 @@ import jwt from 'jsonwebtoken'
 import { User } from '../models/user.model.js'
 
 const verifyJwt = async (req, res, next) => {
-    const refreshToken = req.cookies?.["TF-refreshToken"]
-
-    if (!refreshToken) {
-        return res.status(401).json({
-            message: 'Unauthorized request, token is missing'
-        })
-    }
-
     try {
-        const decodedRefresh = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
-        const user = await User.findById(decodedRefresh.id).select('+refreshToken');
+        const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "")
 
-        if (!user || user.isDeleted || !user.refreshToken || !(await user.isRefreshTokenCorrect(refreshToken))) {
+        if (!token) {
             return res.status(401).json({
-                message: 'Invalid refresh token'
+                code: 'ACCESS_TOKEN_MISSING',
+                message: 'Unauthorized request, token is missing'
+            })
+        }
+
+        const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET)
+        const user = await User.findById(decodedToken?._id).select("-passwordHash -refreshToken")
+
+        if (!user || user.isDeleted) {
+            return res.status(401).json({
+                message: 'Invalid Access Token'
             });
         }
+
         req.user = user;
-        return next();
+        next()
     } catch (error) {
-        console.error('ERROR:-\n', error?.stack || error);
+        const isExpired = error instanceof jwt.TokenExpiredError
         return res.status(401).json({
-            message: 'Invalid or expired token',
+            code: isExpired ? 'ACCESS_TOKEN_EXPIRED' : 'INVALID_ACCESS_TOKEN',
+            message: isExpired ? 'Access token has expired' : 'Invalid access token',
         });
     }
 }
